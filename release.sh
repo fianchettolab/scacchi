@@ -21,11 +21,10 @@ if [[ -n "$(git status --porcelain Sources/)" ]]; then
     exit 1
 fi
 
-# A release is never untested. Touching the manifest makes SwiftPM test this build, not the
+# Test before releasing. Without the manifest cache, SwiftPM tests this build and never the
 # last release (see AGENTS.md, Gotchas).
 cargo test
-touch Package.swift
-swift test
+swift test --manifest-cache none
 
 zip="build/ScacchiFFI.xcframework.zip"
 rm -f "$zip"

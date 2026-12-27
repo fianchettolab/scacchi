@@ -123,9 +123,10 @@ Doing this through CI and release PRs is planned.
 
 ## Gotchas
 
-- **SwiftPM caches the manifest:** after creating or deleting `build/`, touch
-  `Package.swift` (or reset package caches in Xcode) before the switch between the local
-  build and the release takes effect.
+- **SwiftPM caches the manifest:** after creating or deleting `build/`, run
+  `swift test --manifest-cache none` (or reset package caches in Xcode), or it may still
+  use the other one of the local build and the release. Touching `Package.swift` isn't
+  enough.
 - **`release.sh` refuses** a dirty tree, and generated bindings that differ from the
   committed ones.
 - **Rust's `target/` is large** (several GB); it's gitignored and safe to delete.

@@ -26,8 +26,8 @@ doesn't repeat them.
 
 - Rust 1.97 or later (shakmaty's minimum), with the targets `aarch64-apple-ios`,
   `aarch64-apple-ios-sim` and `aarch64-apple-darwin` (`build-xcframework.sh` adds them).
-- `./build-xcframework.sh`, then `cargo test` and `swift test --manifest-cache none`. The first build takes
-  about 5 minutes; later ones about 30 s. Keep builds free of warnings, in Rust and in the
+- `./build-xcframework.sh`, then `cargo test` and `swift test --manifest-cache none`. The
+  first build takes about 5 minutes; later ones about 30 s. Keep builds free of warnings, in Rust and in the
   Swift 6 language mode.
 - **A Rust API change regenerates `Sources/Scacchi/Scacchi.swift`.** Commit it with the
   change: Swift users never run Rust, so that file is what they compile.

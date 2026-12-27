@@ -102,8 +102,8 @@ The first build takes a few minutes.
 To work on the bridge from an app that uses Scacchi, check it out next to the app, build
 it, and drag the folder into the app's Xcode project as a local package override. A local
 `build/ScacchiFFI.xcframework` wins over the release download. SwiftPM caches the
-manifest, so after creating or deleting a local build, touch `Package.swift` (or reset
-package caches in Xcode) for the switch to take effect.
+manifest, so after creating or deleting a local build, run `swift test --manifest-cache
+none` (or reset package caches in Xcode) for the switch to take effect.
 
 Apps that ship Scacchi should include `THIRD_PARTY_LICENSES.txt`; re-run `./notices.py`
 after changing dependencies.

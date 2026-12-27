@@ -94,7 +94,7 @@ the tests:
 ```bash
 ./build-xcframework.sh
 cargo test
-swift test
+swift test --manifest-cache none
 ```
 
 The first build takes a few minutes.

@@ -10,7 +10,12 @@ doesn't repeat them.
 - **Advise before applying** anything non-trivial (API changes, new dependencies,
   structural refactors): lay out the options and a recommendation, then wait for a
   go-ahead.
-- **Let the owner test before committing.** Don't commit until they say so.
+- **Nothing reaches main without the owner's test or approval.** Work on a branch and, with
+  their go-ahead, open a PR that says what was tested. A separate agent reviews every code
+  change before it's merged, and the PR records the outcome; changes to text only don't
+  need it. Record the owner's yes on the PR, then squash-merge.
+- **Release commits are the exception:** they're made on main, and stay local until the
+  owner approves the push.
 - **Releases and pushes need a go-ahead.** A release is public the moment it's created,
   and apps download it.
 - **Record settled decisions here**, as the current state, not as a history of changes.
@@ -21,8 +26,8 @@ doesn't repeat them.
 
 - Rust 1.97 or later (shakmaty's minimum), with the targets `aarch64-apple-ios`,
   `aarch64-apple-ios-sim` and `aarch64-apple-darwin` (`build-xcframework.sh` adds them).
-- `./build-xcframework.sh`, then `cargo test` and `swift test`. The first build takes
-  about 5 minutes; later ones about 30 s. Keep builds free of warnings, in Rust and in the
+- `./build-xcframework.sh`, then `cargo test` and `swift test --manifest-cache none`. The
+  first build takes about 5 minutes; later ones about 30 s. Keep builds free of warnings, in Rust and in the
   Swift 6 language mode.
 - **A Rust API change regenerates `Sources/Scacchi/Scacchi.swift`.** Commit it with the
   change: Swift users never run Rust, so that file is what they compile.
@@ -106,8 +111,9 @@ doesn't repeat them.
 
 ## Releasing
 
-1. On a clean `main`: `./release.sh <version>`. It builds, zips, writes the version and
-   checksum into `Package.swift` and `Cargo.toml`, commits "Release <version>" and tags.
+1. On a clean `main`: `./release.sh <version>`. It builds, runs both test suites,
+   zips, writes the version and checksum into `Package.swift` and `Cargo.toml`, commits
+   "Release <version>" and tags.
 2. With the owner's go-ahead: `git push origin main <version>`, then
    `gh release create <version> build/ScacchiFFI.xcframework.zip --title <version>`.
 3. Users raise their requirement to pick it up.
@@ -117,9 +123,10 @@ Doing this through CI and release PRs is planned.
 
 ## Gotchas
 
-- **SwiftPM caches the manifest:** after creating or deleting `build/`, touch
-  `Package.swift` (or reset package caches in Xcode) before the switch between the local
-  build and the release takes effect.
+- **SwiftPM caches the manifest:** after creating or deleting `build/`, run
+  `swift test --manifest-cache none` (or reset package caches in Xcode), or it may still
+  use the other one of the local build and the release. Touching `Package.swift` isn't
+  enough.
 - **`release.sh` refuses** a dirty tree, and generated bindings that differ from the
   committed ones.
 - **Rust's `target/` is large** (several GB); it's gitignored and safe to delete.

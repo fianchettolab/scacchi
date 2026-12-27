@@ -10,7 +10,12 @@ doesn't repeat them.
 - **Advise before applying** anything non-trivial (API changes, new dependencies,
   structural refactors): lay out the options and a recommendation, then wait for a
   go-ahead.
-- **Let the owner test before committing.** Don't commit until they say so.
+- **Nothing reaches main without the owner's test or approval.** Work on a branch and, with
+  their go-ahead, open a PR that says what was tested. A separate agent reviews every code
+  change before it's merged, and the PR records the outcome; changes to text only don't
+  need it. Record the owner's yes on the PR, then squash-merge.
+- **Release commits are the exception:** they're made on main, and stay local until the
+  owner approves the push.
 - **Releases and pushes need a go-ahead.** A release is public the moment it's created,
   and apps download it.
 - **Record settled decisions here**, as the current state, not as a history of changes.
@@ -106,8 +111,9 @@ doesn't repeat them.
 
 ## Releasing
 
-1. On a clean `main`: `./release.sh <version>`. It builds, zips, writes the version and
-   checksum into `Package.swift` and `Cargo.toml`, commits "Release <version>" and tags.
+1. On a clean `main`: `./release.sh <version>`. It builds, runs both test suites,
+   zips, writes the version and checksum into `Package.swift` and `Cargo.toml`, commits
+   "Release <version>" and tags.
 2. With the owner's go-ahead: `git push origin main <version>`, then
    `gh release create <version> build/ScacchiFFI.xcframework.zip --title <version>`.
 3. Users raise their requirement to pick it up.

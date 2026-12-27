@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Prepares release <version>: builds the XCFramework, zips it, writes the version and the
-# zip's checksum into Package.swift, commits and tags. Then push the tag and upload the zip:
+# Prepares release <version>: builds the XCFramework, runs the Rust and Swift tests, zips it,
+# writes the version and the zip's checksum into Package.swift, commits and tags. Then push
+# the tag and upload the zip:
 #   git push origin main <version>
 #   gh release create <version> build/ScacchiFFI.xcframework.zip --title <version>
 set -euo pipefail
@@ -19,6 +20,12 @@ if [[ -n "$(git status --porcelain Sources/)" ]]; then
     echo "The generated bindings changed; commit them first." >&2
     exit 1
 fi
+
+# A release is never untested. Touching the manifest makes SwiftPM test this build, not the
+# last release (see AGENTS.md, Gotchas).
+cargo test
+touch Package.swift
+swift test
 
 zip="build/ScacchiFFI.xcframework.zip"
 rm -f "$zip"
